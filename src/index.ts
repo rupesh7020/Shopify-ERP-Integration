@@ -2,12 +2,13 @@ import express from 'express';
 import dotenv from 'dotenv';
 import { handleOrderCreateWebhook } from './webhooks/shopifyWebhook';
 import { startOrderWorker } from './workers/orderWorker';
+import { startInventorySyncPoller } from './workers/inventoryWorker';
 import { getShopifyAccessToken } from './services/shopifyAuth';
 
 dotenv.config();
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 4000;
 
 app.use(
   express.json({
@@ -16,6 +17,7 @@ app.use(
     },
   })
 );
+
 app.use((req, _res, next) => {
   console.log(`[Incoming] ${req.method} ${req.url}`);
   next();
@@ -23,11 +25,10 @@ app.use((req, _res, next) => {
 
 app.post('/webhooks/orders/create', handleOrderCreateWebhook);
 
-app.post('/webhooks/orders/create', handleOrderCreateWebhook);
-
 app.listen(PORT, async () => {
   console.log(`Middleware server running on port ${PORT}`);
   startOrderWorker();
+  startInventorySyncPoller(15000);
 
   try {
     await getShopifyAccessToken();

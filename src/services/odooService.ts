@@ -88,4 +88,24 @@ export class OdooService {
 
     return salesOrderId;
   }
+
+  async getProductQuantities(): Promise<{ sku: string; quantity: number }[]> {
+    const uid = await this.authenticate();
+    const models = xmlrpc.createClient({ url: `${this.url}/xmlrpc/2/object` });
+
+    const products = await this.execute(models, 'execute_kw', [
+      this.db,
+      uid,
+      this.password,
+      'product.product',
+      'search_read',
+      [[['default_code', '!=', false], ['type', '=', 'product']]],
+      { fields: ['default_code', 'qty_available'] },
+    ]);
+
+    return products.map((p: any) => ({
+      sku: p.default_code,
+      quantity: Math.floor(p.qty_available),
+    }));
+  }
 }
