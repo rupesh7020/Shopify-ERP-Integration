@@ -63,7 +63,8 @@ async function resolveInventoryTarget(sku: string): Promise<ShopifyInventoryTarg
     }
   `;
 
-  const result = await shopifyGraphQL(query, { query: `sku:${sku}` });
+const result = await shopifyGraphQL(query, { query: `sku:${sku}` });
+// console.log('[Debug Shopify Lookup]', sku, JSON.stringify(result));
   const variant = result.data?.productVariants?.edges?.[0]?.node;
   const inventoryItemId = variant?.inventoryItem?.id;
   const locationId = variant?.inventoryItem?.inventoryLevels?.edges?.[0]?.node?.location?.id;

@@ -89,22 +89,25 @@ export class OdooService {
     return salesOrderId;
   }
 
-  async getProductQuantities(): Promise<{ sku: string; quantity: number }[]> {
+    async getProductQuantities(): Promise<{ sku: string; quantity: number }[]> {
     const uid = await this.authenticate();
     const models = xmlrpc.createClient({ url: `${this.url}/xmlrpc/2/object` });
 
+    // Only sync e-commerce SKUs (e.g., matching "SKU-%")
     const products = await this.execute(models, 'execute_kw', [
       this.db,
       uid,
       this.password,
       'product.product',
       'search_read',
-      [[['default_code', '!=', false], ['type', '=', 'product']]],
+      [[['default_code', '=like', 'SKU-%']]],
       { fields: ['default_code', 'qty_available'] },
     ]);
 
+    console.log('[Odoo] E-commerce products to sync:', products);
+
     return products.map((p: any) => ({
-      sku: p.default_code,
+      sku: String(p.default_code).trim(),
       quantity: Math.floor(p.qty_available),
     }));
   }
