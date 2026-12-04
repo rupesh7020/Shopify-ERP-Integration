@@ -12,7 +12,7 @@ Production-grade **Node.js (TypeScript)** integration middleware demonstrating r
       ├─► 1. Webhook (orders/create) ─► [Express Receiver] ─► HMAC Verification ─► 200 OK (<5s)
       │                                         │
       │                                         ▼
-      │                                 [Redis / BullMQ] (Exponential Backoff + DLQ)
+      │                                 [Redis / BullMQ]
       │                                         │
       │                                         ▼
       │                                 [Node.js Worker] ──► Idempotency Check ──► [Odoo ERP]
