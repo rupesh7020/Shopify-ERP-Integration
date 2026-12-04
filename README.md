@@ -25,7 +25,7 @@ Production-grade **Node.js (TypeScript)** integration middleware demonstrating r
 
 ## Key Architectural Decisions & Engineering Highlights
 
-* **Zero-Timeout Webhook Ingestion:** Express validates the `X-Shopify-Hmac-Sha256` signature against the raw request buffer (`crypto.timingSafeEqual`), pushes the event into a **Redis-backed BullMQ queue**, and returns `200 OK` within milliseconds—preventing Shopify's 5-second timeout from dropping orders during traffic spikes.
+* **Webhook Ingestion:** Express validates the `X-Shopify-Hmac-Sha256` signature against the raw request buffer (`crypto.timingSafeEqual`), pushes the event into a **Redis-backed BullMQ queue**, and returns `200 OK` within milliseconds—preventing Shopify's 5-second timeout from dropping orders during traffic spikes.
 * **Two-Layer Idempotency:**
   1. *Queue Level:* Uses `X-Shopify-Webhook-Id` as the BullMQ `jobId` to deduplicate identical webhook deliveries before processing.
   2. *ERP Database Level:* Queries Odoo's `sale.order` model (`client_order_ref`) before creation so orders are never duplicated even if queues are replayed.
